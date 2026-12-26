@@ -950,4 +950,1271 @@
             </div>
 
             <div class="py-drawer-body">
-              <div id="pyTabOverview"
+              <div id="pyTabOverview" style="display:flex;flex-direction:column;gap:10px;">
+                <div class="py-grid-2">
+                  <div class="py-card">
+                    <div class="field-label-row">
+                      <span>Live Node &amp; AI Counts</span>
+                      <span class="field-value" id="pyTotalNodesDisp">0 nodes · 0 links</span>
+                    </div>
+                    <div class="metrics-grid">
+                      <div class="metric-box"><span class="metric-label">Neurons</span><span class="metric-val" id="pyNeuronCountDisp">0</span></div>
+                      <div class="metric-box"><span class="metric-label">Tokenizers</span><span class="metric-val" id="pyTokCountDisp">0</span></div>
+                      <div class="metric-box"><span class="metric-label">Conditions</span><span class="metric-val" id="pyCondCountDisp">0</span></div>
+                      <div class="metric-box"><span class="metric-label">AI / Print</span><span class="metric-val" id="pyAiPrintCountDisp">0 / 0</span></div>
+                    </div>
+                  </div>
+
+                  <div class="py-card">
+                    <div class="field-label-row">
+                      <span>Python Libraries</span>
+                      <span class="field-value" id="pyLibCountDisp">0</span>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <input class="inspector-num" type="text" id="pyLibInput" placeholder="e.g. numpy, fastapi, torch" />
+                      <button class="lib-mini-btn" id="pyAddLibBtn" type="button">+ Add</button>
+                    </div>
+                    <div class="lib-list-box" id="pyLibList"></div>
+                  </div>
+                </div>
+                <div class="py-console-box" id="pyBackendConsole">Backend ready. Add nodes and run Flow or Loaded AI.</div>
+              </div>
+
+              <div id="pyTabPerformance" style="display:none;flex-direction:column;gap:10px;">
+                <div class="py-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <div>
+                      <div class="inspector-title">Device Performance Viewer</div>
+                      <div class="inspector-empty">Checks device specs, math speed, and backend host capacity.</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="perf-rating-pill" id="perfRatingPill">Ready</span>
+                      <button class="lib-mini-btn" id="runPerfCheckBtn" type="button">Run Check</button>
+                    </div>
+                  </div>
+
+                  <div class="metrics-grid">
+                    <div class="metric-box"><span class="metric-label">CPU Cores</span><span class="metric-val" id="perfCoresVal">-</span></div>
+                    <div class="metric-box"><span class="metric-label">RAM Hint</span><span class="metric-val" id="perfRamVal">-</span></div>
+                    <div class="metric-box"><span class="metric-label">Display / DPR</span><span class="metric-val" id="perfScreenVal">-</span></div>
+                    <div class="metric-box"><span class="metric-label">Benchmark</span><span class="metric-val" id="perfBenchVal">-</span></div>
+                    <div class="metric-box" style="grid-column:span 2;"><span class="metric-label">GPU Renderer</span><span class="metric-val" id="perfGpuVal" style="font-size:0.7rem;">-</span></div>
+                    <div class="metric-box" style="grid-column:span 2;"><span class="metric-label">Backend Host</span><span class="metric-val" id="perfHostVal" style="font-size:0.7rem;">-</span></div>
+                  </div>
+                </div>
+                <div class="py-console-box" id="perfVerdictBox">Click "Run Check" to inspect your device specs and AI performance rating.</div>
+              </div>
+
+              <div id="pyTabScript" style="display:none;flex-direction:column;gap:8px;flex:1 1 auto;">
+                <div class="field-label-row">
+                  <span>Generated Python Script</span>
+                  <button class="lib-mini-btn" id="pyCopyCodeBtn" type="button">Copy Code</button>
+                </div>
+                <textarea class="py-code-area" id="pyGeneratedScript" spellcheck="false"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Small Terminal-Style Bar (Inputs, Prints & Device Specs) -->
+        <div class="mini-terminal-bar" aria-label="Mini terminal">
+          <div class="mini-term-top">
+            <span>TERM · INPUTS / PRINTS / SPECS</span>
+            <span class="mini-term-specs" id="miniTermSpecs">Specs: detecting...</span>
+          </div>
+          <div class="mini-term-log" id="miniTermLog">[sys] Terminal ready. Type an input line below and press Enter to feed/print.</div>
+          <div class="mini-term-input-row">
+            <span class="mini-term-prompt">&gt;</span>
+            <input class="mini-term-input" id="miniTermInput" type="text" placeholder="Enter input text/number and press Enter..." />
+          </div>
+        </div>
+
+        <div class="connected-bar" id="connectedBar">
+          <span class="connected-bar-label" id="connectedBarLabel">All Links</span>
+          <div class="connected-chips" id="connectedChips"></div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Node palette and inspector">
+        <div class="panel-header">
+          <span>AI Nodes</span>
+          <span style="font-size:0.66rem;color:var(--neon-cyan);">Drag or Click</span>
+        </div>
+        <div class="palette-body">
+          <div class="palette-row row-neuron" id="neuronSource" draggable="true">
+            <div class="neuron-identity"><div class="node-dot dot-neuron"></div><span class="node-label">neuron</span></div>
+            <span class="count-badge" id="neuronCount">0</span>
+          </div>
+          <div class="palette-row row-tokenizer" id="tokenizerSource" draggable="true">
+            <div class="neuron-identity"><div class="node-dot dot-tokenizer"></div><span class="node-label">tokenizer</span></div>
+            <span class="count-badge" id="tokenizerCount">0</span>
+          </div>
+          <div class="palette-row row-condition" id="conditionSource" draggable="true">
+            <div class="neuron-identity"><div class="node-dot dot-condition"></div><span class="node-label">condition</span></div>
+            <span class="count-badge" id="conditionCount">0</span>
+          </div>
+          <div class="palette-row row-ai" id="aiSource" draggable="true">
+            <div class="neuron-identity"><div class="node-dot dot-ai"></div><span class="node-label">ai</span></div>
+            <span class="count-badge" id="aiCount">0</span>
+          </div>
+          <div class="palette-row row-print" id="printSource" draggable="true">
+            <div class="neuron-identity"><div class="node-dot dot-print"></div><span class="node-label">print</span></div>
+            <span class="count-badge" id="printCount">0</span>
+          </div>
+
+          <div class="inspector-card" id="inspectorCard">
+            <div class="inspector-header">
+              <span class="inspector-title" id="inspectorTitle">Node Details</span>
+              <span class="inspector-badge" id="inspectorStateBadge">No Selection</span>
+            </div>
+            <div class="inspector-empty" id="inspectorEmpty">
+              Select a node on the ground to edit its ID, weights, API key, voice toggle, condition, or print prefix.
+            </div>
+            <div id="inspectorControls" style="display:none;flex-direction:column;gap:8px;">
+              <div class="field-group">
+                <span class="field-label-row">Custom ID</span>
+                <input class="inspector-num" type="text" id="customIdInput" />
+              </div>
+
+              <div id="neuronFields" style="display:none;flex-direction:column;gap:8px;">
+                <div class="field-group">
+                  <div class="field-label-row"><span>Activation</span><span class="field-value" id="actPreviewLabel">ReLU</span></div>
+                  <select class="inspector-select" id="activationSelect">
+                    <option value="ReLU">ReLU</option>
+                    <option value="Sigmoid">Sigmoid</option>
+                    <option value="Tanh">Tanh</option>
+                    <option value="Linear">Linear</option>
+                  </select>
+                </div>
+                <div class="wb-row">
+                  <div class="field-group">
+                    <div class="field-label-row"><span>Weight (w)</span><span class="field-value" id="weightValDisp">1.00</span></div>
+                    <input class="inspector-num" type="number" id="weightNum" step="0.1" value="1.0" />
+                  </div>
+                  <div class="field-group">
+                    <div class="field-label-row"><span>Bias (b)</span><span class="field-value" id="biasValDisp">0.00</span></div>
+                    <input class="inspector-num" type="number" id="biasNum" step="0.1" value="0.0" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="tokenizerFields" style="display:none;flex-direction:column;gap:8px;">
+                <div class="wb-row">
+                  <div class="field-group">
+                    <span class="field-label-row">Mode</span>
+                    <select class="inspector-select" id="tokenizerModeSelect">
+                      <option value="encrypt">encrypt</option>
+                      <option value="decrypt">decrypt</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <div class="field-label-row"><span>Shift</span><span class="field-value" id="tokKeyDisp">3</span></div>
+                    <input class="inspector-num" type="number" id="tokKeyInput" value="3" />
+                  </div>
+                </div>
+                <textarea class="inspector-textarea" id="sampleTextInput"></textarea>
+                <div class="py-console-box" id="tokCodecOutput"></div>
+              </div>
+
+              <div id="conditionFields" style="display:none;flex-direction:column;gap:8px;">
+                <div class="wb-row">
+                  <div class="field-group">
+                    <span class="field-label-row">Operator</span>
+                    <select class="inspector-select" id="condOpSelect">
+                      <option value=">=">&gt;=</option>
+                      <option value=">">&gt;</option>
+                      <option value="<">&lt;</option>
+                      <option value="==">==</option>
+                      <option value="contains">contains</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <span class="field-label-row">Threshold</span>
+                    <input class="inspector-num" type="text" id="condThreshInput" value="0.5" />
+                  </div>
+                </div>
+                <div class="metric-box"><span class="metric-label">Result</span><span class="metric-val" id="condResultMetric">FALSE</span></div>
+              </div>
+
+              <div id="aiFields" style="display:none;flex-direction:column;gap:7px;">
+                <div class="field-group">
+                  <span class="field-label-row">API Key (Gemini)</span>
+                  <input class="inspector-num" type="password" id="aiApiKeyInput" placeholder="Paste API key..." autocomplete="off" />
+                </div>
+                <div class="wb-row">
+                  <div class="field-group">
+                    <span class="field-label-row">Model</span>
+                    <select class="inspector-select" id="aiModelSelect">
+                      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                      <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <span class="field-label-row">Speak AI</span>
+                    <select class="inspector-select" id="aiSpeakSelect">
+                      <option value="on">on (voice)</option>
+                      <option value="off">off (silent)</option>
+                    </select>
+                  </div>
+                </div>
+                <textarea class="inspector-textarea" id="aiPromptInput" placeholder="Prompt for AI node..."></textarea>
+                <div style="display:flex;gap:6px;">
+                  <button class="lib-mini-btn" id="speakSelectedAiBtn" type="button" style="flex:1;">&#128266; Speak Output</button>
+                  <button class="lib-mini-btn" id="runSelectedAiBtn" type="button" style="flex:1;">&#9654; Run This AI</button>
+                </div>
+                <div class="py-console-box" id="aiOutputBox">Ready...</div>
+              </div>
+
+              <div id="printFields" style="display:none;flex-direction:column;gap:7px;">
+                <div class="field-group">
+                  <span class="field-label-row">Print Label / Prefix</span>
+                  <input class="inspector-num" type="text" id="printPrefixInput" placeholder="e.g. SIGNAL" />
+                </div>
+                <div class="py-console-box" id="printLastBox">Waiting for flow...</div>
+              </div>
+
+              <button class="delete-neuron-btn" id="deleteNeuronBtn" type="button">&#128465; Delete Node</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const workspace = document.getElementById('workspace');
+    const emptyState = document.getElementById('emptyState');
+    const neuronSource = document.getElementById('neuronSource');
+    const tokenizerSource = document.getElementById('tokenizerSource');
+    const conditionSource = document.getElementById('conditionSource');
+    const aiSource = document.getElementById('aiSource');
+    const printSource = document.getElementById('printSource');
+
+    const neuronCountEl = document.getElementById('neuronCount');
+    const tokenizerCountEl = document.getElementById('tokenizerCount');
+    const conditionCountEl = document.getElementById('conditionCount');
+    const aiCountEl = document.getElementById('aiCount');
+    const printCountEl = document.getElementById('printCount');
+
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const neuronSearchInput = document.getElementById('neuronSearchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    const connectedBarLabel = document.getElementById('connectedBarLabel');
+    const connectedChips = document.getElementById('connectedChips');
+    const runFlowBtn = document.getElementById('runFlowBtn');
+    const runLoadedAiBtn = document.getElementById('runLoadedAiBtn');
+    const togglePyBackendBtn = document.getElementById('togglePyBackendBtn');
+    const closePyBackendBtn = document.getElementById('closePyBackendBtn');
+    const pyBackendDrawer = document.getElementById('pyBackendDrawer');
+    const pySyncRunBtn = document.getElementById('pySyncRunBtn');
+    const apiBaseInput = document.getElementById('apiBaseInput');
+    const pyLibInput = document.getElementById('pyLibInput');
+    const pyAddLibBtn = document.getElementById('pyAddLibBtn');
+    const pyLibList = document.getElementById('pyLibList');
+    const pyLibCountDisp = document.getElementById('pyLibCountDisp');
+    const pyTotalNodesDisp = document.getElementById('pyTotalNodesDisp');
+    const pyNeuronCountDisp = document.getElementById('pyNeuronCountDisp');
+    const pyTokCountDisp = document.getElementById('pyTokCountDisp');
+    const pyCondCountDisp = document.getElementById('pyCondCountDisp');
+    const pyAiPrintCountDisp = document.getElementById('pyAiPrintCountDisp');
+    const pyBackendConsole = document.getElementById('pyBackendConsole');
+    const pyGeneratedScript = document.getElementById('pyGeneratedScript');
+    const pyCopyCodeBtn = document.getElementById('pyCopyCodeBtn');
+
+    // Mini terminal elements
+    const miniTermSpecs = document.getElementById('miniTermSpecs');
+    const miniTermLog = document.getElementById('miniTermLog');
+    const miniTermInput = document.getElementById('miniTermInput');
+
+    // Performance viewer elements
+    const runPerfCheckBtn = document.getElementById('runPerfCheckBtn');
+    const perfRatingPill = document.getElementById('perfRatingPill');
+    const perfCoresVal = document.getElementById('perfCoresVal');
+    const perfRamVal = document.getElementById('perfRamVal');
+    const perfScreenVal = document.getElementById('perfScreenVal');
+    const perfBenchVal = document.getElementById('perfBenchVal');
+    const perfGpuVal = document.getElementById('perfGpuVal');
+    const perfHostVal = document.getElementById('perfHostVal');
+    const perfVerdictBox = document.getElementById('perfVerdictBox');
+
+    // Inspector elements
+    const inspectorCard = document.getElementById('inspectorCard');
+    const inspectorTitle = document.getElementById('inspectorTitle');
+    const inspectorStateBadge = document.getElementById('inspectorStateBadge');
+    const inspectorEmpty = document.getElementById('inspectorEmpty');
+    const inspectorControls = document.getElementById('inspectorControls');
+    const customIdInput = document.getElementById('customIdInput');
+    const neuronFields = document.getElementById('neuronFields');
+    const tokenizerFields = document.getElementById('tokenizerFields');
+    const conditionFields = document.getElementById('conditionFields');
+    const aiFields = document.getElementById('aiFields');
+    const printFields = document.getElementById('printFields');
+    const activationSelect = document.getElementById('activationSelect');
+    const actPreviewLabel = document.getElementById('actPreviewLabel');
+    const weightNum = document.getElementById('weightNum');
+    const weightValDisp = document.getElementById('weightValDisp');
+    const biasNum = document.getElementById('biasNum');
+    const biasValDisp = document.getElementById('biasValDisp');
+    const tokenizerModeSelect = document.getElementById('tokenizerModeSelect');
+    const tokKeyInput = document.getElementById('tokKeyInput');
+    const tokKeyDisp = document.getElementById('tokKeyDisp');
+    const sampleTextInput = document.getElementById('sampleTextInput');
+    const tokCodecOutput = document.getElementById('tokCodecOutput');
+    const condOpSelect = document.getElementById('condOpSelect');
+    const condThreshInput = document.getElementById('condThreshInput');
+    const condResultMetric = document.getElementById('condResultMetric');
+    const aiApiKeyInput = document.getElementById('aiApiKeyInput');
+    const aiModelSelect = document.getElementById('aiModelSelect');
+    const aiSpeakSelect = document.getElementById('aiSpeakSelect');
+    const aiPromptInput = document.getElementById('aiPromptInput');
+    const speakSelectedAiBtn = document.getElementById('speakSelectedAiBtn');
+    const runSelectedAiBtn = document.getElementById('runSelectedAiBtn');
+    const aiOutputBox = document.getElementById('aiOutputBox');
+    const printPrefixInput = document.getElementById('printPrefixInput');
+    const printLastBox = document.getElementById('printLastBox');
+    const deleteNeuronBtn = document.getElementById('deleteNeuronBtn');
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const connectionsSvg = document.createElementNS(svgNs, 'svg');
+    connectionsSvg.classList.add('connections-svg');
+    workspace.insertBefore(connectionsSvg, workspace.firstChild);
+
+    const draftLine = document.createElementNS(svgNs, 'line');
+    draftLine.classList.add('synapse-draft');
+    draftLine.style.display = 'none';
+    connectionsSvg.appendChild(draftLine);
+
+    const neurons = new Map();
+    const connections = [];
+    const pyLibraries = ['numpy', 'fastapi'];
+    const defaultTokenLibrary = { hello: 101, world: 102, neuron: 103, tokenizer: 104, ai: 105 };
+
+    let seqCounters = { neuron: 1, tokenizer: 1, condition: 1, ai: 1, print: 1 };
+    let nextConnId = 1;
+    let linkSourceId = null;
+    let selectedNeuronId = null;
+    let searchQuery = '';
+    let latestTerminalInput = '';
+
+    function appendTermLine(line) {
+      const current = miniTermLog.textContent === '[sys] Terminal ready. Type an input line below and press Enter to feed/print.'
+        ? ''
+        : miniTermLog.textContent + '\n';
+      miniTermLog.textContent = current + line;
+      miniTermLog.scrollTop = miniTermLog.scrollHeight;
+    }
+
+    function speakText(text) {
+      const clean = String(text || '').trim();
+      if (!clean || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(clean);
+        window.speechSynthesis.speak(utt);
+      } catch (_e) {
+        // Ignore speech synthesis errors on restricted browsers
+      }
+    }
+
+    function getApiBase() {
+      return (apiBaseInput.value || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    }
+
+    function getDotCenter(rec) {
+      const wsRect = workspace.getBoundingClientRect();
+      const dotRect = rec.dotEl.getBoundingClientRect();
+      return {
+        x: dotRect.left + dotRect.width / 2 - wsRect.left,
+        y: dotRect.top + dotRect.height / 2 - wsRect.top
+      };
+    }
+
+    function renderConnections() {
+      for (let i = connections.length - 1; i >= 0; i--) {
+        const c = connections[i];
+        const a = neurons.get(c.fromUid);
+        const b = neurons.get(c.toUid);
+        if (!a || !b) {
+          c.lineEl.remove();
+          connections.splice(i, 1);
+          continue;
+        }
+        const p1 = getDotCenter(a);
+        const p2 = getDotCenter(b);
+        c.lineEl.setAttribute('x1', p1.x);
+        c.lineEl.setAttribute('y1', p1.y);
+        c.lineEl.setAttribute('x2', p2.x);
+        c.lineEl.setAttribute('y2', p2.y);
+      }
+      if (linkSourceId !== null && neurons.has(linkSourceId)) {
+        const p = getDotCenter(neurons.get(linkSourceId));
+        draftLine.setAttribute('x1', p.x);
+        draftLine.setAttribute('y1', p.y);
+      }
+    }
+
+    function addConnection(fromUid, toUid) {
+      if (fromUid === toUid || !neurons.has(fromUid) || !neurons.has(toUid)) return;
+      if (connections.some(c => c.fromUid === fromUid && c.toUid === toUid)) return;
+      const lineEl = document.createElementNS(svgNs, 'line');
+      lineEl.classList.add('synapse-line');
+      const id = nextConnId++;
+      lineEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = connections.findIndex(item => item.id === id);
+        if (idx !== -1) {
+          connections[idx].lineEl.remove();
+          connections.splice(idx, 1);
+          renderConnectedBar();
+          updateUI();
+        }
+      });
+      connectionsSvg.appendChild(lineEl);
+      connections.push({ id, fromUid, toUid, lineEl });
+      renderConnections();
+      renderConnectedBar();
+      updateUI();
+    }
+
+    function setLinkSource(uidOrNull) {
+      if (linkSourceId !== null && neurons.has(linkSourceId)) {
+        neurons.get(linkSourceId).el.classList.remove('linking');
+      }
+      linkSourceId = uidOrNull;
+      if (linkSourceId !== null && neurons.has(linkSourceId)) {
+        neurons.get(linkSourceId).el.classList.add('linking');
+        const p = getDotCenter(neurons.get(linkSourceId));
+        draftLine.setAttribute('x1', p.x);
+        draftLine.setAttribute('y1', p.y);
+        draftLine.setAttribute('x2', p.x);
+        draftLine.setAttribute('y2', p.y);
+        draftLine.style.display = 'block';
+      } else {
+        draftLine.style.display = 'none';
+      }
+    }
+
+    function selectNeuron(uidOrNull) {
+      if (selectedNeuronId !== null && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).el.classList.remove('selected');
+      }
+      selectedNeuronId = (uidOrNull !== null && neurons.has(uidOrNull)) ? uidOrNull : null;
+      if (selectedNeuronId !== null) {
+        neurons.get(selectedNeuronId).el.classList.add('selected');
+      }
+      renderInspector();
+      renderConnectedBar();
+      updateUI();
+    }
+
+    function removeNeuron(uid) {
+      const rec = neurons.get(uid);
+      if (!rec) return;
+      if (linkSourceId === uid) setLinkSource(null);
+      if (selectedNeuronId === uid) selectedNeuronId = null;
+      rec.el.remove();
+      neurons.delete(uid);
+      renderConnections();
+      renderInspector();
+      renderConnectedBar();
+      updateUI();
+    }
+
+    function placeNeuronAt(x, y, kind = 'neuron') {
+      const rect = workspace.getBoundingClientRect();
+      const cx = Math.max(28, Math.min(rect.width - 28, x));
+      const cy = Math.max(28, Math.min(rect.height - 44, y));
+      const validKind = ['neuron', 'tokenizer', 'condition', 'ai', 'print'].includes(kind) ? kind : 'neuron';
+      const idx = seqCounters[validKind]++;
+      const uid = `${validKind}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+      const customId = `${validKind} #${idx}`;
+
+      const colorMap = {
+        neuron: '#22d3ee',
+        tokenizer: '#f59e0b',
+        condition: '#a855f7',
+        ai: '#10b981',
+        print: '#38bdf8'
+      };
+      const c = colorMap[validKind];
+
+      const el = document.createElement('div');
+      el.className = 'placed-neuron';
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+      el.innerHTML = `<div class="neuron-dot" style="background:radial-gradient(circle at 35% 35%, #ffffff, ${c} 58%, #0f172a 100%);box-shadow:0 0 14px ${c};"></div><span class="placed-neuron-tag"></span>`;
+      const dotEl = el.querySelector('.neuron-dot');
+      const tagEl = el.querySelector('.placed-neuron-tag');
+      tagEl.textContent = customId;
+
+      const rec = {
+        uid,
+        kind: validKind,
+        customId,
+        el,
+        dotEl,
+        tagEl,
+        x: cx,
+        y: cy,
+        activation: 'ReLU',
+        w: 1.0,
+        b: 0.0,
+        t: 1.0,
+        tokenizerMode: 'encrypt',
+        shiftKey: 3,
+        library: { ...defaultTokenLibrary },
+        sampleText: latestTerminalInput || 'hello neuron tokenizer ai',
+        lastCodecOutput: '',
+        condOp: '>=',
+        condThresh: '0.5',
+        condPassed: false,
+        apiKey: '',
+        aiModel: 'gemini-2.5-flash',
+        aiSpeak: 'on',
+        aiPrompt: 'Give a short, clear response.',
+        aiLastOutput: '',
+        printPrefix: customId,
+        lastPrinted: ''
+      };
+
+      let dragging = false;
+      let moved = false;
+      let sx = 0;
+      let sy = 0;
+      let ox = cx;
+      let oy = cy;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        e.stopPropagation();
+        selectNeuron(uid);
+        if (e.shiftKey) {
+          setLinkSource(uid);
+          el.setPointerCapture(e.pointerId);
+          return;
+        }
+        dragging = true;
+        moved = false;
+        sx = e.clientX;
+        sy = e.clientY;
+        ox = parseFloat(el.style.left) || 0;
+        oy = parseFloat(el.style.top) || 0;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (linkSourceId === uid && e.shiftKey) {
+          const r = workspace.getBoundingClientRect();
+          draftLine.setAttribute('x2', e.clientX - r.left);
+          draftLine.setAttribute('y2', e.clientY - r.top);
+          return;
+        }
+        if (!dragging) return;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        const r = workspace.getBoundingClientRect();
+        const nx = Math.max(28, Math.min(r.width - 28, ox + dx));
+        const ny = Math.max(28, Math.min(r.height - 44, oy + dy));
+        el.style.left = `${nx}px`;
+        el.style.top = `${ny}px`;
+        rec.x = nx;
+        rec.y = ny;
+        renderConnections();
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (linkSourceId === uid && e.shiftKey) {
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.placed-neuron');
+          if (target) {
+            for (const [otherUid, otherRec] of neurons.entries()) {
+              if (otherRec.el === target && otherUid !== uid) {
+                addConnection(uid, otherUid);
+                break;
+              }
+            }
+          }
+          setLinkSource(null);
+          return;
+        }
+        if (!dragging) return;
+        dragging = false;
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        if (!moved) {
+          if (linkSourceId === null) setLinkSource(uid);
+          else if (linkSourceId === uid) setLinkSource(null);
+          else {
+            addConnection(linkSourceId, uid);
+            setLinkSource(null);
+          }
+        }
+      });
+
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        removeNeuron(uid);
+      });
+
+      neurons.set(uid, rec);
+      workspace.appendChild(el);
+      selectNeuron(uid);
+      renderConnections();
+      updateUI();
+      return rec;
+    }
+
+    async function invokeSingleAiNode(aiNode, contextSignal = 1.0) {
+      const promptBase = (aiNode.aiPrompt || '').trim() || 'Say hello.';
+      const fullPrompt = latestTerminalInput
+        ? `${promptBase}\nTerminal input: ${latestTerminalInput}\nSignal: ${Number(contextSignal).toFixed(2)}`
+        : `${promptBase}\nSignal: ${Number(contextSignal).toFixed(2)}`;
+
+      const key = (aiNode.apiKey || '').trim();
+      const model = aiNode.aiModel || 'gemini-2.5-flash';
+
+      if (key) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: fullPrompt }] }]
+            })
+          });
+          if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
+          const data = await resp.json();
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '(Empty response)';
+          aiNode.aiLastOutput = replyText.trim();
+          if (aiNode.aiSpeak === 'on') speakText(aiNode.aiLastOutput);
+          return aiNode.aiLastOutput;
+        } catch (err) {
+          const errOut = `[API error: ${err.message}] Local fallback: "${fullPrompt}"`;
+          aiNode.aiLastOutput = errOut;
+          if (aiNode.aiSpeak === 'on') speakText(errOut);
+          return errOut;
+        }
+      }
+
+      const localOut = `[No API key · ${model}] "${promptBase}" (signal ${Number(contextSignal).toFixed(2)})`;
+      aiNode.aiLastOutput = localOut;
+      if (aiNode.aiSpeak === 'on') speakText(localOut);
+      return localOut;
+    }
+
+    async function runLoadedAiNodesOnly() {
+      const aiNodes = Array.from(neurons.values()).filter(n => n.kind === 'ai');
+      if (aiNodes.length === 0) {
+        appendTermLine('[ai] No AI nodes currently loaded on ground.');
+        statusText.textContent = 'No AI Loaded';
+        return;
+      }
+      statusText.textContent = `Running ${aiNodes.length} AI...`;
+      for (const node of aiNodes) {
+        const out = await invokeSingleAiNode(node, 1.0);
+        appendTermLine(`[AI:${node.customId}] ${out}`);
+      }
+      renderInspector();
+      statusText.textContent = `AI Done (${aiNodes.length})`;
+    }
+
+    async function executeAiFlow() {
+      const serializedNodes = Array.from(neurons.values()).map(n => ({
+        uid: n.uid,
+        kind: n.kind,
+        customId: n.customId,
+        activation: n.activation,
+        w: n.w,
+        b: n.b,
+        t: n.t,
+        tokenizerMode: n.tokenizerMode,
+        shiftKey: n.shiftKey,
+        library: n.library,
+        sampleText: n.sampleText,
+        condOp: n.condOp,
+        condThresh: n.condThresh,
+        aiModel: n.aiModel,
+        aiTemp: n.aiTemp,
+        aiPrompt: n.aiPrompt,
+        apiKey: n.apiKey,
+        printPrefix: n.printPrefix
+      }));
+      const serializedEdges = connections.map(c => ({ fromUid: c.fromUid, toUid: c.toUid }));
+
+      if (serializedNodes.length === 0) {
+        appendTermLine('[flow] Ground is empty.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getApiBase()}/api/flow/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nodes: serializedNodes, edges: serializedEdges, libraries: pyLibraries })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        for (const [uid, info] of Object.entries(data.nodeResults || {})) {
+          const rec = neurons.get(uid);
+          if (!rec) continue;
+          if (info.outputText && rec.kind === 'tokenizer') rec.lastCodecOutput = info.outputText;
+          if (typeof info.passed === 'boolean' && rec.kind === 'condition') rec.condPassed = info.passed;
+          if (info.printed && rec.kind === 'print') rec.lastPrinted = info.printed;
+        }
+
+        // Run any AI nodes (using API key if provided) and print outputs
+        for (const rec of neurons.values()) {
+          if (rec.kind === 'ai') {
+            const aiText = await invokeSingleAiNode(rec, 1.0);
+            appendTermLine(`[AI:${rec.customId}] ${aiText}`);
+          }
+        }
+        for (const pLine of (data.prints || [])) {
+          appendTermLine(`[print] ${pLine}`);
+        }
+
+        pyBackendConsole.textContent = `Backend (${data.elapsedMs} ms) | Counts: ${JSON.stringify(data.counts)}\n` + (data.trace || []).join('\n');
+        statusText.textContent = `Flow Ran (${data.elapsedMs}ms)`;
+        renderInspector();
+      } catch (_err) {
+        let sig = 1.0;
+        for (const n of neurons.values()) {
+          if (n.kind === 'tokenizer') {
+            const words = (n.sampleText || '').trim().split(/\s+/).filter(Boolean);
+            n.lastCodecOutput = words.map(w => n.library[w.toLowerCase()] ? `#${n.library[w.toLowerCase()]}:${w}` : w).join(' ');
+            sig = words.length || 1;
+          } else if (n.kind === 'condition') {
+            const num = parseFloat(n.condThresh);
+            n.condPassed = Number.isNaN(num) ? String(sig).includes(String(n.condThresh)) : sig >= num;
+            sig = n.condPassed ? 1 : 0;
+          } else if (n.kind === 'print') {
+            n.lastPrinted = `${n.printPrefix || n.customId}: ${sig}`;
+            appendTermLine(`[print] ${n.lastPrinted}`);
+          } else if (n.kind === 'ai') {
+            const aiText = await invokeSingleAiNode(n, sig);
+            appendTermLine(`[AI:${n.customId}] ${aiText}`);
+          }
+        }
+        pyBackendConsole.textContent = `Backend offline at ${getApiBase()} — executed in browser.`;
+        statusText.textContent = 'Ran Offline';
+        renderInspector();
+      }
+    }
+
+    function buildLocalPythonCode() {
+      const lines = ['# Visual AI Scratch Graph', 'class Graph:', '    nodes = {'];
+      neurons.forEach(n => lines.push(`        "${n.customId}": "${n.kind}",`));
+      lines.push('    }', '    edges = [');
+      connections.forEach(c => {
+        const a = neurons.get(c.fromUid);
+        const b = neurons.get(c.toUid);
+        if (a && b) lines.push(`        ("${a.customId}", "${b.customId}"),`);
+      });
+      lines.push('    ]');
+      return lines.join('\n');
+    }
+
+    async function refreshPythonScript() {
+      const serializedNodes = Array.from(neurons.values()).map(n => ({
+        uid: n.uid, kind: n.kind, customId: n.customId
+      }));
+      const serializedEdges = connections.map(c => ({ fromUid: c.fromUid, toUid: c.toUid }));
+      try {
+        const res = await fetch(`${getApiBase()}/api/codegen`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nodes: serializedNodes, edges: serializedEdges, libraries: pyLibraries })
+        });
+        if (!res.ok) throw new Error('codegen');
+        const data = await res.json();
+        pyGeneratedScript.value = data.script || buildLocalPythonCode();
+      } catch (_e) {
+        pyGeneratedScript.value = buildLocalPythonCode();
+      }
+    }
+
+    async function runPerformanceCheck() {
+      const cores = navigator.hardwareConcurrency || 2;
+      const ramGb = navigator.deviceMemory || null;
+      const dpr = window.devicePixelRatio || 1;
+      const screenInfo = `${window.screen.width}x${window.screen.height} @ ${dpr}x`;
+
+      let gpuText = 'Not exposed by browser';
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          gpuText = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        }
+      } catch (_e) {
+        gpuText = 'Unavailable';
+      }
+
+      const t0 = performance.now();
+      let acc = 0;
+      for (let i = 1; i <= 25000; i++) {
+        acc += Math.sin(i * 0.01) * Math.cos(i * 0.01);
+      }
+      const benchMs = Number((performance.now() - t0).toFixed(2));
+      void acc;
+
+      let hostInfo = null;
+      try {
+        const r = await fetch(`${getApiBase()}/api/performance`);
+        if (r.ok) {
+          const j = await r.json();
+          hostInfo = j.host;
+        }
+      } catch (_e) {
+        hostInfo = null;
+      }
+
+      perfCoresVal.textContent = `${cores} logical`;
+      perfRamVal.textContent = ramGb ? `~${ramGb} GB` : 'Not reported';
+      perfScreenVal.textContent = screenInfo;
+      perfBenchVal.textContent = `${benchMs} ms`;
+      perfGpuVal.textContent = String(gpuText);
+      perfHostVal.textContent = hostInfo
+        ? `${hostInfo.os} ${hostInfo.osRelease} (${hostInfo.machine}) · Python ${hostInfo.pythonVersion} · ${hostInfo.cpuCount} CPUs`
+        : 'Backend offline (browser check only)';
+
+      miniTermSpecs.textContent = `Specs: ${cores} cores · ${ramGb ? ramGb + 'GB RAM' : 'RAM n/a'} · bench ${benchMs}ms`;
+
+      let score = 0;
+      if (cores >= 8) score += 2;
+      else if (cores >= 4) score += 1;
+      if (!ramGb || ramGb >= 8) score += 2;
+      else if (ramGb >= 4) score += 1;
+      if (benchMs < 15) score += 2;
+      else if (benchMs < 40) score += 1;
+
+      let rating = 'High';
+      let pillClass = 'perf-rating-pill';
+      let advice = 'High capacity: handles large visual node graphs, speech synthesis, and API-backed AI calls smoothly.';
+
+      if (score <= 2) {
+        rating = 'Light';
+        pillClass = 'perf-rating-pill light';
+        advice = 'Light capacity: best with smaller node graphs (< 60 nodes) and remote AI API calls rather than heavy loops.';
+      } else if (score <= 4) {
+        rating = 'Moderate';
+        pillClass = 'perf-rating-pill moderate';
+        advice = 'Moderate capacity: handles medium graphs (~60–200 nodes) and API AI flows well.';
+      }
+
+      perfRatingPill.className = pillClass;
+      perfRatingPill.textContent = `${rating} Performance`;
+      perfVerdictBox.textContent = advice;
+    }
+
+    function renderInspector() {
+      const n = selectedNeuronId !== null ? neurons.get(selectedNeuronId) : null;
+      if (!n) {
+        inspectorCard.classList.remove('active');
+        inspectorTitle.textContent = 'Node Details';
+        inspectorStateBadge.textContent = 'No Selection';
+        inspectorEmpty.style.display = 'block';
+        inspectorControls.style.display = 'none';
+        return;
+      }
+
+      inspectorCard.classList.add('active');
+      inspectorTitle.textContent = n.customId;
+      inspectorStateBadge.textContent = n.kind;
+      inspectorEmpty.style.display = 'none';
+      inspectorControls.style.display = 'flex';
+
+      if (document.activeElement !== customIdInput) customIdInput.value = n.customId;
+
+      neuronFields.style.display = n.kind === 'neuron' ? 'flex' : 'none';
+      tokenizerFields.style.display = n.kind === 'tokenizer' ? 'flex' : 'none';
+      conditionFields.style.display = n.kind === 'condition' ? 'flex' : 'none';
+      aiFields.style.display = n.kind === 'ai' ? 'flex' : 'none';
+      printFields.style.display = n.kind === 'print' ? 'flex' : 'none';
+
+      if (n.kind === 'neuron') {
+        activationSelect.value = n.activation;
+        actPreviewLabel.textContent = n.activation;
+        weightNum.value = n.w;
+        weightValDisp.textContent = Number(n.w).toFixed(2);
+        biasNum.value = n.b;
+        biasValDisp.textContent = Number(n.b).toFixed(2);
+      } else if (n.kind === 'tokenizer') {
+        tokenizerModeSelect.value = n.tokenizerMode;
+        tokKeyInput.value = n.shiftKey;
+        tokKeyDisp.textContent = String(n.shiftKey);
+        if (document.activeElement !== sampleTextInput) sampleTextInput.value = n.sampleText;
+        tokCodecOutput.textContent = n.lastCodecOutput || 'Run flow to see tokens...';
+      } else if (n.kind === 'condition') {
+        condOpSelect.value = n.condOp;
+        condThreshInput.value = n.condThresh;
+        condResultMetric.textContent = n.condPassed ? 'TRUE' : 'FALSE';
+      } else if (n.kind === 'ai') {
+        if (document.activeElement !== aiApiKeyInput) aiApiKeyInput.value = n.apiKey || '';
+        aiModelSelect.value = n.aiModel;
+        aiSpeakSelect.value = n.aiSpeak || 'on';
+        if (document.activeElement !== aiPromptInput) aiPromptInput.value = n.aiPrompt || '';
+        aiOutputBox.textContent = n.aiLastOutput || 'Ready...';
+      } else if (n.kind === 'print') {
+        if (document.activeElement !== printPrefixInput) printPrefixInput.value = n.printPrefix || '';
+        printLastBox.textContent = n.lastPrinted || 'Waiting for flow...';
+      }
+    }
+
+    function renderConnectedBar() {
+      connectedChips.innerHTML = '';
+      if (selectedNeuronId !== null && neurons.has(selectedNeuronId)) {
+        const sel = neurons.get(selectedNeuronId);
+        connectedBarLabel.textContent = `Links · ${sel.customId}`;
+        connections.forEach((c) => {
+          if (c.toUid === sel.uid && neurons.has(c.fromUid)) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'connected-chip';
+            chip.innerHTML = `<span>${neurons.get(c.fromUid).customId}</span><span class="connected-dir in">In</span>`;
+            chip.onclick = (e) => { e.stopPropagation(); selectNeuron(c.fromUid); };
+            connectedChips.appendChild(chip);
+          }
+          if (c.fromUid === sel.uid && neurons.has(c.toUid)) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'connected-chip';
+            chip.innerHTML = `<span>${neurons.get(c.toUid).customId}</span><span class="connected-dir out">Out</span>`;
+            chip.onclick = (e) => { e.stopPropagation(); selectNeuron(c.toUid); };
+            connectedChips.appendChild(chip);
+          }
+        });
+        if (!connectedChips.children.length) {
+          connectedChips.innerHTML = '<span class="connected-bar-empty">No links for this node</span>';
+        }
+        return;
+      }
+
+      connectedBarLabel.textContent = 'All Links';
+      if (!connections.length) {
+        connectedChips.innerHTML = '<span class="connected-bar-empty">Connect two nodes to view links</span>';
+        return;
+      }
+      connections.forEach((c) => {
+        const a = neurons.get(c.fromUid);
+        const b = neurons.get(c.toUid);
+        if (!a || !b) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'connected-chip';
+        chip.textContent = `${a.customId} → ${b.customId}`;
+        chip.onclick = (e) => { e.stopPropagation(); selectNeuron(b.uid); };
+        connectedChips.appendChild(chip);
+      });
+    }
+
+    function renderDrawerOverview() {
+      let nCnt = 0, tCnt = 0, cCnt = 0, aCnt = 0, pCnt = 0;
+      neurons.forEach(n => {
+        if (n.kind === 'tokenizer') tCnt++;
+        else if (n.kind === 'condition') cCnt++;
+        else if (n.kind === 'ai') aCnt++;
+        else if (n.kind === 'print') pCnt++;
+        else nCnt++;
+      });
+      pyTotalNodesDisp.textContent = `${neurons.size} nodes · ${connections.length} links`;
+      pyNeuronCountDisp.textContent = String(nCnt);
+      pyTokCountDisp.textContent = String(tCnt);
+      pyCondCountDisp.textContent = String(cCnt);
+      pyAiPrintCountDisp.textContent = `${aCnt} / ${pCnt}`;
+
+      pyLibCountDisp.textContent = String(pyLibraries.length);
+      pyLibList.innerHTML = '';
+      pyLibraries.forEach((pkg, idx) => {
+        const row = document.createElement('div');
+        row.className = 'lib-entry-row';
+        row.innerHTML = `<span>${pkg}</span>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lib-mini-btn danger';
+        btn.textContent = '✕';
+        btn.onclick = () => { pyLibraries.splice(idx, 1); renderDrawerOverview(); };
+        row.appendChild(btn);
+        pyLibList.appendChild(row);
+      });
+    }
+
+    function updateUI() {
+      let nCnt = 0, tCnt = 0, cCnt = 0, aCnt = 0, pCnt = 0;
+      const q = searchQuery.trim().toLowerCase();
+      searchClearBtn.classList.toggle('visible', q.length > 0);
+
+      neurons.forEach((n) => {
+        if (n.kind === 'tokenizer') tCnt++;
+        else if (n.kind === 'condition') cCnt++;
+        else if (n.kind === 'ai') aCnt++;
+        else if (n.kind === 'print') pCnt++;
+        else nCnt++;
+
+        n.el.classList.remove('search-match', 'search-dimmed');
+        if (q) {
+          if (n.customId.toLowerCase().includes(q)) n.el.classList.add('search-match');
+          else n.el.classList.add('search-dimmed');
+        }
+      });
+
+      neuronCountEl.textContent = String(nCnt);
+      tokenizerCountEl.textContent = String(tCnt);
+      conditionCountEl.textContent = String(cCnt);
+      aiCountEl.textContent = String(aCnt);
+      printCountEl.textContent = String(pCnt);
+      emptyState.style.display = neurons.size > 0 ? 'none' : 'flex';
+      statusDot.classList.toggle('active', neurons.size > 0);
+      statusText.textContent = neurons.size > 0 ? `${neurons.size} Nodes · ${connections.length} Links` : 'Ready';
+      renderDrawerOverview();
+    }
+
+    function clearWorkspace() {
+      setLinkSource(null);
+      selectedNeuronId = null;
+      connections.forEach(c => c.lineEl.remove());
+      connections.length = 0;
+      neurons.forEach(n => n.el.remove());
+      neurons.clear();
+      seqCounters = { neuron: 1, tokenizer: 1, condition: 1, ai: 1, print: 1 };
+      nextConnId = 1;
+      renderConnections();
+      renderInspector();
+      renderConnectedBar();
+      updateUI();
+    }
+    window.clearWorkspace = clearWorkspace;
+
+    [
+      [neuronSource, 'neuron'],
+      [tokenizerSource, 'tokenizer'],
+      [conditionSource, 'condition'],
+      [aiSource, 'ai'],
+      [printSource, 'print']
+    ].forEach(([el, kind]) => {
+      el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', kind));
+      el.addEventListener('click', () => {
+        const r = workspace.getBoundingClientRect();
+        placeNeuronAt(r.width / 2 + (Math.random() - 0.5) * 140, r.height / 2 + (Math.random() - 0.5) * 120, kind);
+      });
+    });
+
+    workspace.addEventListener('dragover', (e) => e.preventDefault());
+    workspace.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const kind = e.dataTransfer.getData('text/plain') || 'neuron';
+      const r = workspace.getBoundingClientRect();
+      placeNeuronAt(e.clientX - r.left, e.clientY - r.top, kind);
+    });
+
+    workspace.addEventListener('click', (e) => {
+      if (!e.target.closest('.placed-neuron')) {
+        if (linkSourceId !== null) setLinkSource(null);
+        selectNeuron(null);
+      }
+    });
+
+    workspace.addEventListener('pointermove', (e) => {
+      if (linkSourceId !== null && neurons.has(linkSourceId)) {
+        const r = workspace.getBoundingClientRect();
+        draftLine.setAttribute('x2', e.clientX - r.left);
+        draftLine.setAttribute('y2', e.clientY - r.top);
+      }
+    });
+
+    window.addEventListener('resize', renderConnections);
+
+    miniTermInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = miniTermInput.value.trim();
+        if (!val) return;
+        latestTerminalInput = val;
+        appendTermLine(`[in] ${val}`);
+        if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+          const sel = neurons.get(selectedNeuronId);
+          if (sel.kind === 'tokenizer') sel.sampleText = val;
+          if (sel.kind === 'ai') sel.aiPrompt = val;
+          renderInspector();
+        }
+        miniTermInput.value = '';
+      }
+    });
+
+    customIdInput.addEventListener('input', (e) => {
+      if (!selectedNeuronId || !neurons.has(selectedNeuronId)) return;
+      const n = neurons.get(selectedNeuronId);
+      n.customId = e.target.value.trim() || n.customId;
+      n.tagEl.textContent = n.customId;
+      inspectorTitle.textContent = n.customId;
+      renderConnectedBar();
+    });
+
+    activationSelect.addEventListener('change', () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).activation = activationSelect.value;
+        renderInspector();
+      }
+    });
+
+    weightNum.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v)) { neurons.get(selectedNeuronId).w = v; renderInspector(); }
+      }
+    });
+
+    biasNum.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v)) { neurons.get(selectedNeuronId).b = v; renderInspector(); }
+      }
+    });
+
+    tokenizerModeSelect.addEventListener('change', () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).tokenizerMode = tokenizerModeSelect.value;
+        renderInspector();
+      }
+    });
+
+    tokKeyInput.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        const v = parseInt(e.target.value, 10);
+        if (!Number.isNaN(v)) { neurons.get(selectedNeuronId).shiftKey = v; renderInspector(); }
+      }
+    });
+
+    sampleTextInput.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).sampleText = e.target.value;
+      }
+    });
+
+    condOpSelect.addEventListener('change', () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).condOp = condOpSelect.value;
+      }
+    });
+
+    condThreshInput.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).condThresh = e.target.value;
+      }
+    });
+
+    aiApiKeyInput.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).apiKey = e.target.value;
+      }
+    });
+
+    aiModelSelect.addEventListener('change', () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).aiModel = aiModelSelect.value;
+      }
+    });
+
+    aiSpeakSelect.addEventListener('change', () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).aiSpeak = aiSpeakSelect.value;
+      }
+    });
+
+    aiPromptInput.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).aiPrompt = e.target.value;
+      }
+    });
+
+    speakSelectedAiBtn.addEventListener('click', () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        const n = neurons.get(selectedNeuronId);
+        if (n.kind === 'ai') speakText(n.aiLastOutput || n.aiPrompt);
+      }
+    });
+
+    runSelectedAiBtn.addEventListener('click', async () => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        const n = neurons.get(selectedNeuronId);
+        if (n.kind === 'ai') {
+          const out = await invokeSingleAiNode(n, 1.0);
+          appendTermLine(`[AI:${n.customId}] ${out}`);
+          renderInspector();
+        }
+      }
+    });
+
+    printPrefixInput.addEventListener('input', (e) => {
+      if (selectedNeuronId && neurons.has(selectedNeuronId)) {
+        neurons.get(selectedNeuronId).printPrefix = e.target.value;
+      }
+    });
+
+    deleteNeuronBtn.addEventListener('click', () => {
+      if (selectedNeuronId) removeNeuron(selectedNeuronId);
+    });
+
+    neuronSearchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      updateUI();
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      neuronSearchInput.value = '';
+      searchQuery = '';
+      updateUI();
+    });
+
+    runFlowBtn.addEventListener('click', executeAiFlow);
+    runLoadedAiBtn.addEventListener('click', runLoadedAiNodesOnly);
+    pySyncRunBtn.addEventListener('click', executeAiFlow);
+
+    togglePyBackendBtn.addEventListener('click', () => {
+      pyBackendDrawer.classList.toggle('open');
+      renderDrawerOverview();
+      if (pyBackendDrawer.classList.contains('open')) {
+        runPerformanceCheck();
+      }
+    });
+
+    closePyBackendBtn.addEventListener('click', () => pyBackendDrawer.classList.remove('open'));
+
+    document.querySelectorAll('.py-tab').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tab = btn.getAttribute('data-pytab');
+        document.querySelectorAll('.py-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('pyTabOverview').style.display = tab === 'overview' ? 'flex' : 'none';
+        document.getElementById('pyTabPerformance').style.display = tab === 'performance' ? 'flex' : 'none';
+        document.getElementById('pyTabScript').style.display = tab === 'script' ? 'flex' : 'none';
+        if (tab === 'performance') await runPerformanceCheck();
+        if (tab === 'script') await refreshPythonScript();
+      });
+    });
+
+    pyAddLibBtn.addEventListener('click', () => {
+      const items = pyLibInput.value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+      items.forEach(pkg => { if (!pyLibraries.includes(pkg)) pyLibraries.push(pkg); });
+      pyLibInput.value = '';
+      renderDrawerOverview();
+    });
+
+    runPerfCheckBtn.addEventListener('click', runPerformanceCheck);
+
+    pyCopyCodeBtn.addEventListener('click', () => {
+      pyGeneratedScript.select();
+      document.execCommand('copy');
+      statusText.textContent = 'Copied Python';
+    });
+
+    runPerformanceCheck();
+    renderInspector();
+    renderConnectedBar();
+    updateUI();
+  </script>
+</body>
+</html>
